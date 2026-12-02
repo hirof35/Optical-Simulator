@@ -1,32 +1,65 @@
-# React + TypeScript + Vite
+# 2D 光学シミュレーター (2D Optical Simulator)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+TypeScript・React・HTML5 Canvas で構築された、インタラクティブな2D幾何光学シミュレーターです。スネルの法則に基づく屈折・全反射・フレネル反射、およびコーシーの分散式によるプリズムの分光現象をリアルタイムで可視化します。
 
-Currently, two official plugins are available:
+## 主な機能
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **リアルタイム光線追跡エンジン**
+  - **屈折と反射**: スネルの法則 ($n_1 \sin\theta_1 = n_2 \sin\theta_2$) に基づく精密な光路計算。
+  - **全反射 (TIR)**: 臨界角を超えた際の全反射を再現（光ファイバーの原理実験など）。
+  - **フレネル反射**: シュリックの近似による境界表面での微弱反射の描画。
+  - **波長分散（分光）**: コーシーの分散式を用いて波長（400nm〜700nm）ごとの屈折率を計算し、白色光のスペクトル分光を再現。
+- **多彩な光源と光学素子**
+  - **光源**: 単一レーザー、平行光線（ビーム）、点光源（360°）、白色光（分光用）
+  - **レンズ・プリズム**: 凸レンズ、凹レンズ、半円形レンズ、三角プリズム、ガラスブロック
+  - **鏡・遮光板**: 平面鏡、凹面鏡、凸面鏡、スリット幅調整可能な遮光板
+- **実験プリセット**
+  - 「凸レンズの焦点」「プリズムによる分光」「全反射と光ファイバー」「凹面鏡の反射」をワンクリックで呼び出し可能。
+- **直感的な操作とパラメータ調整**
+  - キャンバス上のドラッグ操作による移動・回転。
+  - 右パネルのインスペクターで屈折率（$n$）、分散係数、曲率半径（$R$）、波長、光線本数、最大反射回数をリアルタイムに変更可能。
 
-## React Compiler
+## 技術スタック
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **フレームワーク**: React 19 / TypeScript
+- **ビルドツール**: Vite
+- **スタイリング**: Tailwind CSS v4 (`@tailwindcss/vite`)
+- **アイコン**: Lucide React
+- **描画**: HTML5 Canvas 2D API（加算合成 `screen` による光の重なり表現）
 
-## Expanding the Oxlint configuration
+## フォルダ構成
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+```text
+optical-simulator/
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── src/
+    ├── main.tsx
+    ├── App.css
+    ├── App.tsx
+    └── components/
+        └── OpticalSimulator.tsx
+セットアップと起動方法
+1. 依存パッケージのインストール
+npm install
+（新規プロジェクトから構築する場合）
+npm install lucide-react
+npm install -D tailwindcss @tailwindcss/vite
+2. 開発サーバーの起動
+npm run dev
+ブラウザで表示されたローカルURL（通常 http://localhost:5173）にアクセスします。
+3. 本番ビルド
+npm run build
+操作方法
+追加: 左サイドバーから光源や光学素子をクリックしてキャンバスに追加します。
+移動・回転: キャンバス上のアイテムをドラッグして移動し、選択時に表示される青いハンドルをドラッグして回転させます。
+パラメータ調整: アイテムを選択した状態で、右サイドバーのスライダーから屈折率・曲率半径・波長・光線本数などを調整します。
+プリセット切替: 上部ヘッダーの「実験プリセット」ボタンから代表的な光学実験をすぐに試せます。
+物理モデルの補足
+屈折率の波長依存性（コーシーの分散式）:
+$$n(\lambda) = n_d + B \left( \frac{1}{\lambda^2} - \frac{1}{\lambda_d^2} \right)$$
+ここで $\lambda_d = 587.6\text{ nm}$（フラウンホーファーのd線）を基準屈折率としています。
+表面反射率（シュリックの近似）:
+$$R(\theta) = R_0 + (1 - R_0)(1 - \cos\theta)^5, \quad R_0 = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^2$$
